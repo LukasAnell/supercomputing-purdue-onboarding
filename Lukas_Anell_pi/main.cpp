@@ -1,17 +1,15 @@
 #include <iostream>
 #include <random>
+#include <string>
 
 // Throws numPoints random darts at the square [-1, 1] x [-1, 1] and returns how
 // many landed inside the unit circle.
-long long montecarlo(long long numPoints) {
+long long montecarlo(long long numPoints, unsigned seed) {
     const double radius = 1.0;
     long long inCircle = 0;
 
-    // seed
-    std::random_device random;
-
     // Mersenne Twister
-    std::mt19937 gen(random());
+    std::mt19937 gen(seed);
 
     // Range [-1, 1]
     std::uniform_real_distribution<double> distro(-1.0, 1.0);
@@ -31,9 +29,17 @@ long long montecarlo(long long numPoints) {
     return inCircle;
 }
 
-int main() {
-    long long generatePts = 100000000;
-    long long numPts = montecarlo(generatePts);
+int main(int argc, char *argv[]) {
+    // ./pi <N> <seed>
+    if (argc != 3) {
+        std::cerr << "Usage: " << argv[0] << " <numPoints> <seed>\n";
+        return 1;
+    }
+
+    long long generatePts = std::stoll(argv[1]);
+    unsigned seed = std::stoul(argv[2]);
+
+    long long numPts = montecarlo(generatePts, seed);
 
     double ourPi = ((double)numPts / generatePts) * 4;
     std::cout << ourPi << "\n";
