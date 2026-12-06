@@ -1,4 +1,6 @@
 #include <chrono>
+#include <cmath>
+#include <iomanip>
 #include <iostream>
 #include <random>
 #include <string>
@@ -47,6 +49,14 @@ int main(int argc, char *argv[]) {
     std::chrono::duration<double> elapsed = end - start;
     double seconds = elapsed.count();
 
+    const double PI = 3.14159265358979323846;
     double ourPi = ((double)numPts / generatePts) * 4;
-    std::cout << ourPi << "," << seconds << "\n";
+    double error = std::abs(ourPi - PI);
+    int threads = 1;
+
+    // CSV
+    // threads,n,hits,pi,error,seconds
+    std::cout << std::setprecision(10);
+    std::cout << threads << "," << generatePts << "," << numPts << "," << ourPi
+              << "," << error << "," << seconds << "\n";
 }
