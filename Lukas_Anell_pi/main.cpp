@@ -2,6 +2,7 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <omp.h>
 #include <random>
 #include <string>
 
@@ -11,21 +12,29 @@ long long montecarlo(long long numPoints, unsigned seed) {
     const double radius = 1.0;
     long long inCircle = 0;
 
-    // Mersenne Twister
-    std::mt19937 gen(seed);
+#pragma omp parallel reduction(+ : inCircle)
+    {
+        // Add the thread id to the seed so each thread gets a different seed
+        int tid = omp_get_thread_num();
 
-    // Range [-1, 1]
-    std::uniform_real_distribution<double> distro(-1.0, 1.0);
+        // Mersenne Twister
+        std::mt19937 gen(seed + tid);
 
-    for (long long i = 0; i < numPoints; i++) {
-        double x = distro(gen);
-        double y = distro(gen);
+        // Range [-1, 1]
+        std::uniform_real_distribution<double> distro(-1.0, 1.0);
 
-        // sqrt(x^2 + y^2) <= r -> x^2 + y^2 <= r
-        double sumOfSq = x * x + y * y;
+        // Split loop iterations among the threads
+#pragma omp for
+        for (long long i = 0; i < numPoints; i++) {
+            double x = distro(gen);
+            double y = distro(gen);
 
-        if (sumOfSq <= radius * radius) {
-            inCircle++;
+            // sqrt(x^2 + y^2) <= r -> x^2 + y^2 <= r
+            double sumOfSq = x * x + y * y;
+
+            if (sumOfSq <= radius * radius) {
+                inCircle++;
+            }
         }
     }
 
@@ -52,7 +61,7 @@ int main(int argc, char *argv[]) {
     const double PI = 3.14159265358979323846;
     double ourPi = ((double)numPts / generatePts) * 4;
     double error = std::abs(ourPi - PI);
-    int threads = 1;
+    int threads = omp_get_max_threads();
 
     // CSV
     // threads,n,hits,pi,error,seconds
