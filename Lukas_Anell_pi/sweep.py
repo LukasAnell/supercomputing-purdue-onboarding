@@ -3,7 +3,7 @@ import subprocess
 
 env = {**os.environ, "OMP_NUM_THREADS": "4"}
 result = subprocess.run(
-    ["./pi", "1000000", "42"], capture_output=True, text=True, env=env
+    ["./pi", "1000000", "42"], capture_output=True, text=True, env=env, check=True
 )
 
 line = result.stdout.strip()
