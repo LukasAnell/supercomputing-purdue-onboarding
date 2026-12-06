@@ -1,3 +1,4 @@
+#include <chrono>
 #include <iostream>
 #include <random>
 #include <string>
@@ -39,8 +40,13 @@ int main(int argc, char *argv[]) {
     long long generatePts = std::stoll(argv[1]);
     unsigned seed = std::stoul(argv[2]);
 
+    auto start = std::chrono::steady_clock::now();
     long long numPts = montecarlo(generatePts, seed);
+    auto end = std::chrono::steady_clock::now();
+
+    std::chrono::duration<double> elapsed = end - start;
+    double seconds = elapsed.count();
 
     double ourPi = ((double)numPts / generatePts) * 4;
-    std::cout << ourPi << "\n";
+    std::cout << ourPi << "," << seconds << "\n";
 }
